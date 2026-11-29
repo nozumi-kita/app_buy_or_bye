@@ -6,13 +6,13 @@
                 <h2>設定</h2>
             </div>
         </div>
-        <div class="mx-auto max-w-md">
+        <div class="flex flex-col mx-auto max-w-md gap-4">
             @if (session('success'))
-                <x-element.flash class="mb-4">
+                <x-element.flash>
                     {{ session('success') }}
                 </x-element.flash>
             @endif
-            <div class="mb-4 border border-line rounded-md">
+            <div class="border border-line rounded-md">
                 <div class="flex justify-between items-center px-4 py-1 mb-4">
                     <h3 class="text-xl">ユーザー情報</h3>
                     <x-element.icon-button :href="route('account.edit')" icon="pencil-square" label="編集" />
@@ -27,6 +27,13 @@
                         <dd class="break-all text-lg">{{ $user->email }}</dd>
                     </div>
                 </dl>
+            </div>
+            <div class="border border-line rounded-md px-4 pt-2 pb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl">パスワード変更</h3>
+                    <x-element.icon-button :href="route('account.password')" icon="pencil-square" label="編集" />
+                </div>
+                <p>ログインに必要なパスワードを変更します。</p>
             </div>
             <div class="flex flex-col rounded-md border border-line">
                 <h3 class="text-xl px-4 pt-2 pb-4">アカウント削除</h3>

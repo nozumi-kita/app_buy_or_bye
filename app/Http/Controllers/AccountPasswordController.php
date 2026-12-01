@@ -18,6 +18,9 @@ class AccountPasswordController extends Controller
 
         $user->save();
 
+        // 引数にtrueを入れることで、古いセッションを破棄
+        $request->session()->regenerate(true);
+
         return to_route('settings.index')
             ->with('success', 'パスワードの変更が完了しました');
     }

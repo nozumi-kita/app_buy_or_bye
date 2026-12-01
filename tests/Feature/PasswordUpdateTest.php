@@ -100,3 +100,43 @@ describe('ゲストユーザー', function () {
             ->assertRedirect(route('login'));
     });
 });
+
+describe('パスワード変更後のセッション', function () {
+    test('現在の端末はログインしたままであること', function () {
+        /** @var TestCase $this */
+        $this->post(route('login'), [
+            'email' => 'test@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('items.index'));
+
+        $this->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpassword',
+            'password_confirmation' => 'newpassword',
+        ])->assertRedirect(route('settings.index'));
+
+        Auth::forgetUser();
+
+        $this->get(route('settings.index'))->assertOk();
+
+        $this->assertAuthenticatedAs($this->user);
+    });
+
+    test('別の端末でパスワード変更をすると、現在の端末ではログアウトさせられること', function () {
+        /** @var TestCase $this */
+        $this->post(route('login'), [
+            'email' => $this->user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('items.index'));
+
+        $this->get(route('settings.index'))->assertOk();
+
+        // 別の端末でパスワード変更された状態を再現
+        $this->user->update(['password' => 'newpassword']);
+
+        Auth::forgetUser();
+
+        $this->get(route('settings.index'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    });
+});

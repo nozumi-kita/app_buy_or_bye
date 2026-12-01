@@ -140,3 +140,110 @@ describe('パスワード変更後のセッション', function () {
         $this->assertGuest();
     });
 });
+
+test('1分間に5回を超えて変更を試行できないこと', function () {
+    /** @var TestCase $this */
+    $this->freezeTime();
+
+    $this->actingAs($this->user);
+
+    foreach (range(1, 5) as $_) {
+        $this->from(route('account.password'))
+            ->put(route('account.password'), [
+                'current_password' => 'wrongpassword',
+                'password' => 'testtest',
+                'password_confirmation' => 'testtest',
+            ]);
+    }
+
+    $this->from(route('account.password'))
+        ->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'testtest',
+            'password_confirmation' => 'testtest',
+        ])
+        ->assertStatus(429);
+
+    $this->assertCredentials([
+        'email' => $this->user->email,
+        'password' => 'password',
+    ]);
+});
+
+test('パスワード変更の制限後、1分経過すると再度更新が行えること', function () {
+    /** @var TestCase $this */
+    $this->freezeTime();
+
+    $this->actingAs($this->user);
+
+    foreach (range(1, 5) as $_) {
+        $this->from(route('account.password'))
+            ->put(route('account.password'), [
+                'current_password' => 'wrongpassword',
+                'password' => 'testtest',
+                'password_confirmation' => 'testtest',
+            ]);
+    }
+
+    $this->from(route('account.password'))
+        ->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpassword',
+            'password_confirmation' => 'newpassword',
+        ])
+        ->assertStatus(429);
+
+    $this->travel(60)->seconds();
+
+    $this->from(route('account.password'))
+        ->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpassword',
+            'password_confirmation' => 'newpassword',
+        ])->assertRedirect(route('settings.index'));
+
+    $this->assertCredentials([
+        'email' => $this->user->email,
+        'password' => 'newpassword',
+    ]);
+});
+
+test('パスワード変更の制限後、59秒経過時点ではまだ更新が行えないこと', function () {
+    /** @var TestCase $this */
+    $this->freezeTime();
+
+    $this->actingAs($this->user);
+
+    foreach (range(1, 5) as $_) {
+        $this->from(route('account.password'))
+            ->put(route('account.password'), [
+                'current_password' => 'wrongpassword',
+                'password' => 'testtest',
+                'password_confirmation' => 'testtest',
+            ]);
+    }
+
+    $this->from(route('account.password'))
+        ->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpassword',
+            'password_confirmation' => 'newpassword',
+        ])
+        ->assertStatus(429);
+
+    $this->travel(59)->seconds();
+
+    $this->from(route('account.password'))
+        ->put(route('account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpassword',
+            'password_confirmation' => 'newpassword',
+        ])
+        ->assertStatus(429);
+
+    // パスワードが変更されてないこと
+    $this->assertCredentials([
+        'email' => $this->user->email,
+        'password' => 'password',
+    ]);
+});

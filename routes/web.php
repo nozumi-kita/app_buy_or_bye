@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\GuestSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\MedalController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Middleware\EnsureAuthenticatedOrGuestSession;
 use Illuminate\Support\Facades\Route;
@@ -57,4 +58,8 @@ Route::controller(AccountPasswordController::class)->middleware('auth')->group(f
     Route::get('/account/password', 'edit')->name('account.password');
     Route::put('/account/password', 'update')
         ->middleware('throttle:account.password.update');
+});
+
+Route::controller(ReportController::class)->middleware('auth')->group(function () {
+    Route::get('/report', 'index')->name('report.index');
 });

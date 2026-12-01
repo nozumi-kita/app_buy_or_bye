@@ -40,8 +40,10 @@
                     name="password"
                     type="password"
                     placeholder="パスワードを入力してください"
+                    autocomplete="current-password"
                     required
                 />
+                <p>変更を保存するには、パスワードを入力してください。</p>
                 @error('password')
                     <p class="text-error mt-2">{{ $message }}</p>
                 @enderror

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GuestSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -50,4 +51,10 @@ Route::controller(AccountController::class)->middleware('auth')->group(function 
     Route::delete('/account', 'destroy')
         ->middleware('throttle:account.destroy')
         ->name('account.destroy');
+});
+
+Route::controller(AccountPasswordController::class)->middleware('auth')->group(function () {
+    Route::get('/account/password', 'edit')->name('account.password');
+    Route::put('/account/password', 'update')
+        ->middleware('throttle:account.password.update');
 });

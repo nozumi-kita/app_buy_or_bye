@@ -14,6 +14,7 @@ class ReportController extends Controller
         $report = MonthlyReport::for(ItemOwner::current(), $thisMonth);
 
         return view('report.index', [
+            'titles' => $report->titles(),
             'labels' => $report->labels(),
             'purchaseAvoidedAmounts' => $report->purchaseAvoidedAmounts(),
             'purchasedAmounts' => $report->purchasedAmounts(),

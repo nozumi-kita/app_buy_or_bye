@@ -37,7 +37,7 @@ final class MonthlyReport
             $total = $totals->get($month->format('Y-m'));
 
             $rows[] = [
-                'titles' => $month->format('Y年m月'),
+                'titles' => $month->format('Y年n月'),
                 'label' => $month->format('n月'),
                 'purchase_avoided' => (int) ($total?->purchase_avoided ?? 0),
                 'purchased' => (int) ($total?->purchased ?? 0),

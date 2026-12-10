@@ -22,6 +22,11 @@
                         </x-element.navigation-item>
                     </li>
                     <li>
+                        <x-element.navigation-item :href="route('report.index')" icon="chart-bar">
+                            レポート
+                        </x-element.navigation-item>
+                    </li>
+                    <li>
                         <x-element.navigation-item :href="route('settings.index')" icon="cog-8-tooth">
                             設定
                         </x-element.navigation-item>

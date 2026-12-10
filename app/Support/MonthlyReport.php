@@ -13,11 +13,11 @@ final class MonthlyReport
 
     public static function for(ItemOwner $itemOwner, CarbonImmutable $endMonth): self
     {
-        $latest = $endMonth->startOfMonth()->subMonths(5);
+        $defaultFrom = $endMonth->startOfMonth()->subMonths(5);
         $firstCreatedAt = $itemOwner->items()->min('created_at');
         $from = $firstCreatedAt === null
-            ? $latest
-            : CarbonImmutable::parse($firstCreatedAt)->setTimezone(config('app.display_timezone'))->startOfMonth()->min($latest);
+            ? $defaultFrom
+            : CarbonImmutable::parse($firstCreatedAt)->setTimezone(config('app.display_timezone'))->startOfMonth()->min($defaultFrom);
 
         $end = $endMonth->startOfMonth()->addMonth();
 
@@ -37,7 +37,7 @@ final class MonthlyReport
             $total = $totals->get($month->format('Y-m'));
 
             $rows[] = [
-                'titles' => $month->format('Y年n月'),
+                'title' => $month->format('Y年n月'),
                 'label' => $month->format('n月'),
                 'purchase_avoided' => (int) ($total?->purchase_avoided ?? 0),
                 'purchased' => (int) ($total?->purchased ?? 0),
@@ -49,7 +49,7 @@ final class MonthlyReport
 
     public function titles(): array
     {
-        return array_column($this->rows, 'titles');
+        return array_column($this->rows, 'title');
     }
 
     public function labels(): array

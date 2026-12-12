@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountPasswordController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GuestSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -63,3 +64,14 @@ Route::controller(AccountPasswordController::class)->middleware('auth')->group(f
 Route::controller(ReportController::class)->middleware('auth')->group(function () {
     Route::get('/report', 'index')->name('report.index');
 });
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'can:access-admin'])
+    ->group(function () {
+        Route::redirect('/', '/admin/users');
+
+        Route::controller(AdminUserController::class)->group(function () {
+            Route::get('/users', 'index')->name('users.index');
+        });
+    });

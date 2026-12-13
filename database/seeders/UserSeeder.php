@@ -21,5 +21,10 @@ class UserSeeder extends Seeder
         ]);
 
         User::factory()->suspended()->create();
+
+        User::factory()->create([
+            'name' => 'test',
+            'email' => 'test@example.com',
+        ]);
     }
 }

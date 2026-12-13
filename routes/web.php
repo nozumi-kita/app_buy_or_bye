@@ -73,5 +73,8 @@ Route::prefix('admin')
 
         Route::controller(AdminUserController::class)->group(function () {
             Route::get('/users', 'index')->name('users.index');
+            Route::get('/users/{user}', 'show')
+                ->whereNumber('user')
+                ->name('users.show');
         });
     });

@@ -25,7 +25,9 @@
                     <tbody>
                         @foreach ($users as $user)
                             <tr class="border-b border-line">
-                                <td class="px-3 py-3 truncate">{{ $user->name }}</td>
+                                <td class="px-3 py-3 truncate">
+                                    <x-element.link :href="route('admin.users.show', $user)">{{ $user->name }}</x-element.link>
+                                </td>
                                 <td class="px-3 py-3 truncate">{{ $user->email }}</td>
                                 <td class="px-3 py-3 text-muted">{{ format_jst($user->created_at) }}</td>
                                 <td class="px-3 py-3">
@@ -49,8 +51,12 @@
                 <div>
                     <ul class="flex flex-col gap-4">
                         @foreach ($users as $user)
-                            <li class="flex flex-col gap-2 border rounded-xl px-3 py-2 border-line">
-                                <p class="truncate">{{ $user->name }}</p>
+                            <li
+                                class="flex flex-col gap-2 border rounded-md px-3 py-2 border-line relative hover:bg-surface-hover transition duration-300">
+                                <a class="after:absolute after:inset-0" href="{{ route('admin.users.show', $user) }}">
+                                    {{ $user->name }}
+                                </a>
+                                {{-- <p class="truncate">{{ $user->name }}</p> --}}
                                 <p class="truncate">{{ $user->email }}</p>
                                 <p class="text-muted">登録日時: {{ format_jst($user->created_at) }}</p>
                                 <div class="flex justify-between items-center">

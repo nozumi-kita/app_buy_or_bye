@@ -12,6 +12,16 @@
                     {{ session('success') }}
                 </x-element.flash>
             @endif
+            @can('access-admin')
+                <div class="border border-line rounded-md">
+                    <div class="flex flex-col px-4 py-1 mb-4">
+                        <h3 class="text-xl">管理画面</h3>
+                        <x-element.button class="self-end px-6" :full-width="false" :href="route('admin.users.index')">
+                            管理画面
+                        </x-element.button>
+                    </div>
+                </div>
+            @endcan
             <div class="border border-line rounded-md">
                 <div class="flex justify-between items-center px-4 py-1 mb-4">
                     <h3 class="text-xl">ユーザー情報</h3>

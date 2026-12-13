@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rule;
@@ -59,6 +62,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('account.password.update', function (Request $request) {
             return Limit::perMinute(5)->by($request->user()->id);
+        });
+
+        Gate::define('access-admin', function (User $user) {
+            return $user->isAdmin()
+                ? Response::allow()
+                : Response::denyAsNotFound();
         });
     }
 }

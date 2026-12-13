@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\App;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,8 +15,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([UserSeeder::class]);
-        $this->call([ItemSeeder::class]);
+        // 開発時のダミーデータ
+        if (App::environment(['local', 'testing'])) {
+            $this->call([UserSeeder::class]);
+            $this->call([ItemSeeder::class]);
+        }
+
+        // 本番環境で必要なデータ
         $this->call([MedalSeeder::class]);
     }
 }

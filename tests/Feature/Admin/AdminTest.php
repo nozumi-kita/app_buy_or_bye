@@ -7,7 +7,7 @@ use Tests\TestCase;
 beforeEach(function () {
     /** @var TestCase $this */
     $this->user = User::factory()->admin()->create([
-        'name' => '管理者',
+        'name' => '管理ユーザー',
         'email' => 'admin@example.com',
     ]);
 });
@@ -109,5 +109,128 @@ describe('ユーザー一覧', function () {
 
         $this->get(route('admin.users.index', ['page' => 2]))
             ->assertSee('admin@example.com');
+    });
+});
+
+describe('ユーザー詳細', function () {
+    test('管理者は、一覧のリンクから開くことが可能であり、詳細画面を表示できること', function () {
+        /** @var TestCase $this */
+        $this->travelTo(Carbon::parse('2026-12-14 06:00:00', 'UTC'));
+
+        $user = User::factory()->suspended()->create([
+            'name' => 'テスト太郎',
+            'email' => 'suspended_user@example.com',
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index'))
+            ->assertSee(route('admin.users.show', $user));
+
+        $this->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee([
+                'テスト太郎',
+                'suspended_user@example.com',
+                '2026/12/14 15:00',
+                '利用停止中',
+            ]);
+    });
+
+    test('存在しないユーザーの情報の閲覧を試みた場合、404となること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.show', 99999))
+            ->assertNotFound();
+    });
+
+    test('ユーザー一覧の2ページ目から詳細画面を開いた場合、戻るボタンのリンク先は2ページ目になっていること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+        $from = route('admin.users.index', ['page' => 2]);
+
+        $this->actingAs($this->user)
+            ->from($from)
+            ->get(route('admin.users.show', $user))
+            ->assertSee($from);
+    });
+
+    test('一般のユーザーは詳細画面にアクセスできないこと', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.users.show', $user))
+            ->assertNotFound();
+    });
+
+    test('未認証ユーザーは詳細画面にアクセスできず、ログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->get(route('admin.users.show', $user))->assertRedirect(route('login'));
+    });
+
+    test('ゲストは詳細画面にアクセスできず、ログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+        startGuestSession();
+
+        $this->get(route('admin.users.show', $user))->assertRedirect(route('login'));
+    });
+
+});
+
+describe('ユーザー検索', function () {
+    beforeEach(function () {
+        /** @var TestCase $this */
+        User::factory()->create(['name' => 'テスト太郎', 'email' => 'taro@example.com']);
+        User::factory()->suspended()->create(['name' => 'テスト花子', 'email' => 'hanako@example.com']);
+    });
+
+    test('ユーザー名・メールアドレスの一部で検索できること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['keyword' => '太郎']))
+            ->assertSee(['テスト太郎', 'taro@example.com'])
+            ->assertDontSee(['テスト花子', 'hanako@example.com']);
+    });
+
+    test('検索時、大文字・小文字で区別しないこと', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['keyword' => 'TaRo']))
+            ->assertSee(['テスト太郎', 'taro@example.com']);
+    });
+
+    test('状態(利用停止中かどうか)で絞り込めること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['status' => 'suspended']))
+            ->assertSee(['テスト花子', 'hanako@example.com'])
+            ->assertDontSee(['テスト太郎', 'taro@example.com']);
+    });
+
+    test('権限(一般ユーザーか管理者か)で絞り込めること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['role' => 'admin']))
+            ->assertSee(['管理ユーザー', 'admin@example.com', '管理者'])
+            ->assertDontSee(['テスト太郎', 'テスト花子', 'taro@example.com']);
+    });
+
+    test('不正な値で検索を試みるとエラーとなること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['status' => 'delete', 'role' => 'master']))
+            ->assertInvalid(['status', 'role']);
+    });
+
+    test('ページ送りのリンクに、検索条件が引き継がれること', function () {
+        /** @var TestCase $this */
+        User::factory()->count(21)->create(['name' => 'taro']);
+
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['keyword' => 'taro']))
+            ->assertSee('keyword=taro');
     });
 });

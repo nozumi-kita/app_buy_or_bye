@@ -6,6 +6,11 @@
         </div>
     </div>
     <div class="flex flex-col mx-auto max-w-md gap-4">
+        @if (session('success'))
+            <x-element.flash>
+                {{ session('success') }}
+            </x-element.flash>
+        @endif
         <div class="border border-line rounded-md">
             <div class="px-4 py-1 mb-4">
                 <h3 class="text-xl">ユーザー情報</h3>
@@ -40,6 +45,43 @@
                     @endif
                 </div>
             </dl>
+            <div class="flex flex-col">
+                @can('unsuspend', $user)
+                    <x-element.modal class="self-end mb-4 mr-4">
+                        <x-slot:trigger>
+                            <x-element.button theme="primary" :full-width="false" class="px-3">
+                                利用停止解除
+                            </x-element.button>
+                        </x-slot:trigger>
+                        <p>利用停止を解除します。本当によろしいですか？</p>
+                        <form method="POST" action="{{ route('admin.users.suspension.destroy', $user) }}">
+                            @csrf
+                            @method('DELETE')
+                            <div class="grid grid-cols-2 gap-3">
+                                <x-element.modal-close />
+                                <x-element.button theme="primary" type="submit">利用停止解除</x-element.button>
+                            </div>
+                        </form>
+                    </x-element.modal>
+                @endcan
+                @can('suspend', $user)
+                    <x-element.modal class="self-end mb-4 mr-4">
+                        <x-slot:trigger>
+                            <x-element.button theme="danger" :full-width="false" class="px-6">
+                                利用停止
+                            </x-element.button>
+                        </x-slot:trigger>
+                        <p class="text-danger">利用を停止します。本当によろしいですか？</p>
+                        <form method="POST" action="{{ route('admin.users.suspension.store', $user) }}">
+                            @csrf
+                            <div class="grid grid-cols-2 gap-3">
+                                <x-element.modal-close />
+                                <x-element.button theme="danger" type="submit">利用停止</x-element.button>
+                            </div>
+                        </form>
+                    </x-element.modal>
+                @endcan
+            </div>
         </div>
     </div>
 </x-layouts.admin>

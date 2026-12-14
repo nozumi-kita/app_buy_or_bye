@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GuestSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -76,5 +77,14 @@ Route::prefix('admin')
             Route::get('/users/{user}', 'show')
                 ->whereNumber('user')
                 ->name('users.show');
+        });
+
+        Route::controller(UserSuspensionController::class)->group(function () {
+            Route::post('/users/{user}/suspension', 'store')
+                ->whereNumber('user')
+                ->name('users.suspension.store');
+            Route::delete('/users/{user}/suspension', 'destroy')
+                ->whereNumber('user')
+                ->name('users.suspension.destroy');
         });
     });

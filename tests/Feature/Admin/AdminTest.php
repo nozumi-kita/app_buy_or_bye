@@ -187,10 +187,18 @@ describe('ユーザー検索', function () {
         User::factory()->suspended()->create(['name' => 'テスト花子', 'email' => 'hanako@example.com']);
     });
 
-    test('ユーザー名・メールアドレスの一部で検索できること', function () {
+    test('ユーザー名の一部で検索できること', function () {
         /** @var TestCase $this */
         $this->actingAs($this->user)
             ->get(route('admin.users.index', ['keyword' => '太郎']))
+            ->assertSee(['テスト太郎', 'taro@example.com'])
+            ->assertDontSee(['テスト花子', 'hanako@example.com']);
+    });
+
+    test('メールアドレスの一部で検索できること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('admin.users.index', ['keyword' => 'taro@example']))
             ->assertSee(['テスト太郎', 'taro@example.com'])
             ->assertDontSee(['テスト花子', 'hanako@example.com']);
     });

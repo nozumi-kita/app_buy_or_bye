@@ -242,3 +242,223 @@ describe('ユーザー検索', function () {
             ->assertSee('keyword=taro');
     });
 });
+
+describe('アカウント利用停止', function () {
+    test('管理者は一般ユーザーの利用を停止できること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->actingAs($this->user)
+            ->post(route('admin.users.suspension.store', $user))
+            ->assertRedirect(route('admin.users.show', $user))
+            ->assertSessionHas('success');
+
+        expect($user->refresh()->isSuspended())->toBeTrue();
+
+        $this->actingAs($user)
+            ->get(route('items.index'))
+            ->assertRedirect(route('login'));
+    });
+
+    test('管理者は、自分と他の管理者の利用を停止できないこと', function () {
+        /** @var TestCase $this */
+        $adminUser = User::factory()->admin()->create([
+            'email' => 'other_admin@example.com',
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('admin.users.suspension.store', $this->user))
+            ->assertForbidden();
+
+        $this->actingAs($this->user)
+            ->post(route('admin.users.suspension.store', $adminUser))
+            ->assertForbidden();
+
+        expect($this->user->refresh()->isSuspended())->toBeFalse();
+        expect($adminUser->refresh()->isSuspended())->toBeFalse();
+    });
+
+    test('利用停止中のユーザーに対して利用停止は行えないこと', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->actingAs($this->user)
+            ->post(route('admin.users.suspension.store', $user))
+            ->assertForbidden();
+    });
+
+    test('一般のユーザーが利用停止を試みても404となること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+        $targetUser = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('admin.users.suspension.store', $targetUser))
+            ->assertNotFound();
+
+        expect($targetUser->refresh()->isSuspended())->toBeFalse();
+    });
+
+    test('未認証者が利用停止を試みてもログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->post(route('admin.users.suspension.store', $user))
+            ->assertRedirect(route('login'));
+
+        expect($user->refresh()->isSuspended())->toBeFalse();
+    });
+
+    test('ゲストが利用停止を試みてもログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        startGuestSession();
+
+        $this->post(route('admin.users.suspension.store', $user))
+            ->assertRedirect(route('login'));
+
+        expect($user->refresh()->isSuspended())->toBeFalse();
+    });
+});
+
+describe('利用停止の解除', function () {
+    test('管理者は、ユーザーの利用停止を解除できること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->actingAs($this->user)
+            ->delete(route('admin.users.suspension.destroy', $user))
+            ->assertRedirect(route('admin.users.show', $user))
+            ->assertSessionHas('success');
+
+        expect($user->refresh()->isSuspended())->toBeFalse();
+
+        $this->actingAs($user)
+            ->get(route('items.index'))
+            ->assertOk();
+    });
+
+    test('一般のユーザーが利用停止の解除を試みても404となること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+        $targetUser = User::factory()->suspended()->create();
+
+        $this->actingAs($user)
+            ->delete(route('admin.users.suspension.destroy', $targetUser))
+            ->assertNotFound();
+
+        expect($targetUser->refresh()->isSuspended())->toBeTrue();
+    });
+
+    test('未認証者が利用停止の解除を試みてもログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->delete(route('admin.users.suspension.destroy', $user))
+            ->assertRedirect(route('login'));
+
+        expect($user->refresh()->isSuspended())->toBeTrue();
+    });
+
+    test('ゲストが利用停止の解除を試みてもログイン画面にリダイレクトされること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        startGuestSession();
+
+        $this->delete(route('admin.users.suspension.destroy', $user))
+            ->assertRedirect(route('login'));
+
+        expect($user->refresh()->isSuspended())->toBeTrue();
+    });
+
+    test('利用停止されていないユーザーの利用停止解除を試みると403となること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->actingAs($this->user)
+            ->delete(route('admin.users.suspension.destroy', $user))
+            ->assertForbidden();
+    });
+});
+
+describe('詳細画面のボタン', function () {
+    test('利用中の一般ユーザーについては、「利用停止」ボタンのみ表示されていること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->actingAs($this->user)
+            ->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee('利用を停止します。')
+            ->assertDontSee('利用停止を解除します。');
+    });
+
+    test('利用停止中の一般ユーザーについては、「利用停止解除」ボタンのみ表示されていること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->actingAs($this->user)
+            ->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee('利用停止を解除します。')
+            ->assertDontSee('利用を停止します。');
+    });
+
+    test('管理者については、「利用停止」「利用停止解除」いずれのボタンも表示されないこと', function () {
+        /** @var TestCase $this */
+        $adminUser = User::factory()->admin()->create();
+
+        $this->actingAs($this->user)
+            ->get(route('admin.users.show', $adminUser))
+            ->assertOk()
+            ->assertDontSee('利用停止を解除します。')
+            ->assertDontSee('利用を停止します。');
+    });
+});
+
+describe('利用停止中のユーザーのログイン', function () {
+    test('正しいパスワードを入力した場合、ログインできず、「このアカウントは利用停止中です。」というエラーメッセージが表示されること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->from(route('login'))
+            ->post(route('login'), [
+                'email' => $user->email,
+                'password' => 'password',
+            ])->assertRedirect(route('login'))
+            ->assertInvalid(['email' => 'このアカウントは利用停止中です。']);
+
+        $this->assertGuest();
+    });
+
+    test('間違ったパスワードを入力した場合、通常のエラーメッセージが出ること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->suspended()->create();
+
+        $this->from(route('login'))
+            ->post(route('login'), [
+                'email' => $user->email,
+                'password' => 'wrongpassword',
+            ])->assertRedirect(route('login'))
+            ->assertInvalid(['email' => 'メールアドレスまたはパスワードが正しくありません。']);
+    });
+});
+
+describe('利用停止中ユーザーの強制ログアウト', function () {
+    test('ログイン中に利用停止になった場合、次のリクエストで認証が解除され、ログイン画面に戻されること', function () {
+        /** @var TestCase $this */
+        $user = User::factory()->create();
+
+        $this->actingAs($user);
+
+        $user->suspended_at = now();
+        $user->save();
+
+        $this->get(route('items.index'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    });
+});

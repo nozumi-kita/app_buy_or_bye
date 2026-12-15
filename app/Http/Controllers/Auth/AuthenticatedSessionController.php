@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use App\Support\GuestSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +22,21 @@ class AuthenticatedSessionController extends Controller
     {
         $request->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($request->credentials())) {
+        $isSuspended = false;
+
+        $loggedIn = Auth::attemptWhen($request->credentials(), function (User $user) use (&$isSuspended) {
+            $isSuspended = $user->isSuspended();
+
+            return ! $isSuspended;
+        });
+
+        if ($isSuspended) {
+            throw ValidationException::withMessages([
+                'email' => 'このアカウントは利用停止中です。',
+            ]);
+        }
+
+        if (! $loggedIn) {
             $request->recordFailedAttempt();
 
             throw ValidationException::withMessages([

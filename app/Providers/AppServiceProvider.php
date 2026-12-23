@@ -60,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->user()->id);
         });
 
+        RateLimiter::for('account.email.update', function (Request $request) {
+            return Limit::perMinute(5)->by($request->user()->id);
+        });
+
         RateLimiter::for('account.password.update', function (Request $request) {
             return Limit::perMinute(5)->by($request->user()->id);
         });

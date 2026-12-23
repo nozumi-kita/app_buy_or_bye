@@ -25,18 +25,23 @@
             <div class="border border-line rounded-md">
                 <div class="flex justify-between items-center px-4 py-1 mb-4">
                     <h3 class="text-xl">ユーザー情報</h3>
-                    <x-element.icon-button :href="route('account.edit')" icon="pencil-square" label="編集" />
                 </div>
-                <dl class="px-4">
-                    <div class="md:flex md:items-baseline mb-8 md:mb-6 md:gap-16">
-                        <dt class="shrink-0 text-fg-muted mb-1 md:mb-0">ユーザー名</dt>
-                        <dd class="break-all text-lg">{{ $user->name }}</dd>
+                <div class="px-4">
+                    <div class="flex justify-between items-start mb-6 gap-6">
+                        <dl class="md:flex md:items-baseline md:gap-16">
+                            <dt class="shrink-0 text-fg-muted mb-1 md:mb-0">ユーザー名</dt>
+                            <dd class="break-all text-lg">{{ $user->name }}</dd>
+                        </dl>
+                        <x-element.icon-button :href="route('account.edit')" icon="pencil-square" label="ユーザー名を編集" />
                     </div>
-                    <div class="md:flex md:items-baseline mb-6 md:gap-8">
-                        <dt class="shrink-0 text-fg-muted mb-1 md:mb-0">メールアドレス</dt>
-                        <dd class="break-all text-lg">{{ $user->email }}</dd>
+                    <div class="flex justify-between items-start mb-6 gap-6">
+                        <dl class="md:flex md:gap-8 md:items-baseline">
+                            <dt class="shrink-0 text-fg-muted mb-1 md:mb-0">メールアドレス</dt>
+                            <dd class="break-all text-lg">{{ $user->email }}</dd>
+                        </dl>
+                        <x-element.icon-button :href="route('account.email')" icon="pencil-square" label="メールアドレスを編集" />
                     </div>
-                </dl>
+                </div>
             </div>
             <div class="border border-line rounded-md px-4 pt-2 pb-4">
                 <div class="flex justify-between items-center mb-4">

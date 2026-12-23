@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountEmailController;
+use App\Http\Controllers\AccountEmailOtpController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GuestSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RegisterOtpController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\MedalController;
 use App\Http\Controllers\ReportController;
@@ -29,13 +32,21 @@ Route::controller(RegisteredUserController::class)->middleware('guest')->group(f
     Route::post('/register', 'store')->middleware('throttle:register');
 });
 
+Route::controller(RegisterOtpController::class)->middleware('guest')->group(function () {
+    Route::get('/register/verify', 'create')->name('register.verify');
+    Route::post('/register/verify', 'store');
+    Route::post('/register/resend', 'resend')
+        ->middleware('throttle:register')
+        ->name('register.resend');
+});
+
 Route::post('/guest-login', GuestSessionController::class)
     ->middleware('guest')
     ->middleware('throttle:guest-login')
     ->name('guest-login');
 
 Route::resource('items', ItemController::class)
-    ->middleware([EnsureAuthenticatedOrGuestSession::class])
+    ->middleware(EnsureAuthenticatedOrGuestSession::class)
     ->whereNumber('item');
 
 Route::get('/medals', MedalController::class)
@@ -54,6 +65,20 @@ Route::controller(AccountController::class)->middleware('auth')->group(function 
     Route::delete('/account', 'destroy')
         ->middleware('throttle:account.destroy')
         ->name('account.destroy');
+});
+
+Route::controller(AccountEmailController::class)->middleware('auth')->group(function () {
+    Route::get('/account/email', 'edit')->name('account.email');
+    Route::put('/account/email', 'update')
+        ->middleware('throttle:account.email.update');
+});
+
+Route::controller(AccountEmailOtpController::class)->middleware('auth')->group(function () {
+    Route::get('/account/email/verify', 'create')->name('account.email.verify');
+    Route::post('/account/email/verify', 'store');
+    Route::post('/account/email/resend', 'resend')
+        ->middleware('throttle:account.email.update')
+        ->name('account.email.resend');
 });
 
 Route::controller(AccountPasswordController::class)->middleware('auth')->group(function () {

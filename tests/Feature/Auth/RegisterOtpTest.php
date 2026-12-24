@@ -300,3 +300,25 @@ test('同じIPアドレスの場合、メールの送信回数は1時間に10回
 
     Notification::assertSentTimes(EmailOtpNotification::class, 20);
 });
+
+test('メールの再送信の上限に達している人がメールの再送信を行っても、同じIPアドレスを使用する他の人の登録に影響がないこと', function () {
+    /** @var TestCase $this */
+    $this->freezeTime();
+
+    $this->post(route('register'), validRegistrationData());
+
+    foreach (range(1, 9) as $_) {
+        $this->post(route('register.resend'));
+    }
+
+    Notification::assertSentTimes(EmailOtpNotification::class, 2);
+
+    $this->travel(1)->minutes();
+
+    $this->post(route('register'), validRegistrationData([
+        'email' => 'other@example.com',
+    ]))->assertRedirect(route('register.verify'))
+        ->assertValid();
+
+    Notification::assertSentTimes(EmailOtpNotification::class, 3);
+});

@@ -34,7 +34,8 @@ Route::controller(RegisteredUserController::class)->middleware('guest')->group(f
 
 Route::controller(RegisterOtpController::class)->middleware('guest')->group(function () {
     Route::get('/register/verify', 'create')->name('register.verify');
-    Route::post('/register/verify', 'store');
+    Route::post('/register/verify', 'store')
+        ->middleware('throttle:register-verify');
     Route::post('/register/resend', 'resend')
         ->middleware('throttle:register')
         ->name('register.resend');
@@ -75,7 +76,8 @@ Route::controller(AccountEmailController::class)->middleware('auth')->group(func
 
 Route::controller(AccountEmailOtpController::class)->middleware('auth')->group(function () {
     Route::get('/account/email/verify', 'create')->name('account.email.verify');
-    Route::post('/account/email/verify', 'store');
+    Route::post('/account/email/verify', 'store')
+        ->middleware('throttle:account.email.verify');
     Route::post('/account/email/resend', 'resend')
         ->middleware('throttle:account.email.update')
         ->name('account.email.resend');

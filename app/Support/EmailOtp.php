@@ -88,22 +88,25 @@ final class EmailOtp
         $ip = Request::ip();
 
         $limits = [
-            ["email-otp:send:ip-hour:{$ip}", 3600, 10],
-            ["email-otp:send:ip-day:{$ip}", 86400, 20],
             ["email-otp:send:minute:{$address}|{$ip}", 60, 2],
             ["email-otp:send:hour:{$address}|{$ip}", 3600, 3],
             ["email-otp:send:total:{$address}", 3600, 5],
             ["email-otp:send:day:{$address}", 86400, 10],
+            ["email-otp:send:ip-hour:{$ip}", 3600, 10],
+            ["email-otp:send:ip-day:{$ip}", 86400, 20],
         ];
 
+        // 上限の確認。この時点で上限に達していたらそこで処理は終了。
+        foreach ($limits as [$key, $seconds, $maxSends]) {
+            if (RateLimiter::tooManyAttempts($key, $maxSends)) {
+                self::throwTooManySends($key);
+            }
+        }
+
+        // 同時にきたリクエストで上の確認を通ってしまっても、加算後の回数で上限を超えた処理はここで止める。
         foreach ($limits as [$key, $seconds, $maxSends]) {
             if (RateLimiter::hit($key, $seconds) > $maxSends) {
-                $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
-                $wait = CarbonInterval::minutes($minutes)->cascade()->forHumans(['join' => '']);
-
-                throw ValidationException::withMessages([
-                    'email' => "メールの送信回数が上限に達しました。約{$wait}後に再度お試しください。",
-                ]);
+                self::throwTooManySends($key);
             }
         }
     }
@@ -111,5 +114,15 @@ final class EmailOtp
     private static function cacheKey(OtpPurpose $purpose): string
     {
         return "email-otp:{$purpose->value}:".hash('sha256', Session::getId());
+    }
+
+    private static function throwTooManySends(string $key): never
+    {
+        $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
+        $wait = CarbonInterval::minutes($minutes)->cascade()->forHumans(['join' => '']);
+
+        throw ValidationException::withMessages([
+            'email' => "メールの送信回数が上限に達しました。約{$wait}後に再度お試しください。",
+        ]);
     }
 }

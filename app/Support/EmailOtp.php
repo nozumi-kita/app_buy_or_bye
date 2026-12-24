@@ -34,7 +34,7 @@ final class EmailOtp
     {
         self::ensureCanSendTo($email);
 
-        $code = Str::padleft(random_int(0, 999999), 6, '0');
+        $code = Str::padLeft((string) random_int(0, 999999), 6, '0');
 
         Cache::put(self::cacheKey($purpose), [
             'email' => $email,

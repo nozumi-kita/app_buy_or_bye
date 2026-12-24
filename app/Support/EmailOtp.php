@@ -21,7 +21,7 @@ final class EmailOtp
 {
     public const EXPIRE_MINUTES = 10;
 
-    public const MAX_ATTEMPTS = 5;
+    public const MAX_ATTEMPTS = 3;
 
     private function __construct(
         private readonly OtpPurpose $purpose,
@@ -88,6 +88,8 @@ final class EmailOtp
         $ip = Request::ip();
 
         $limits = [
+            ["email-otp:send:ip-hour:{$ip}", 3600, 10],
+            ["email-otp:send:ip-day:{$ip}", 86400, 20],
             ["email-otp:send:minute:{$address}|{$ip}", 60, 2],
             ["email-otp:send:hour:{$address}|{$ip}", 3600, 3],
             ["email-otp:send:total:{$address}", 3600, 5],

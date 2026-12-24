@@ -2,14 +2,16 @@
 
 use App\Models\Item;
 use App\Models\User;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 beforeEach(function () {
     $this->hashedSessionId = startGuestSession();
+
+    Notification::fake();
 });
 
-test('アカウント作成した場合、ゲストユーザー時のデータが引き継がれること', function () {
+test('アカウント作成が完了した場合、ゲストユーザー時のデータが引き継がれること', function () {
     /** @var TestCase $this */
     $this->post(route('items.store'), validItemData());
 
@@ -18,8 +20,9 @@ test('アカウント作成した場合、ゲストユーザー時のデータ�
     expect($item->hashed_session_id)->toBe($this->hashedSessionId)
         ->and($item->user_id)->toBeNull();
 
-    $this->post(route('register'), validRegistrationData())
-        ->assertRedirect(route('items.index'));
+    registerWithOtp()
+        ->assertRedirect(route('items.index'))
+        ->assertSessionHas('success', 'ユーザー登録が完了しました');
 
     $user = User::sole();
     $item->refresh();
@@ -31,12 +34,11 @@ test('アカウント作成した場合、ゲストユーザー時のデータ�
 test('引き継いだ「気になるもの」が登録後の一覧に表示されること', function () {
     /** @var TestCase $this */
     $this->post(route('items.store'), validItemData(['name' => '引き継ぎアイテム']));
-    $this->post(route('register'), validRegistrationData())
+
+    registerWithOtp()
         ->assertRedirect(route('items.index'));
 
     $this->assertAuthenticated();
-
-    $this->withCookie(config('session.cookie'), Session::id());
 
     $this->get(route('items.index'))
         ->assertOk()
@@ -51,7 +53,7 @@ test('引き継ぎ時に、itemのupdated_atが更新されないこと', functi
     $itemRegistrationTime = $item->updated_at;
 
     $this->travel(1)->hours();
-    $this->post(route('register'), validRegistrationData())
+    registerWithOtp()
         ->assertRedirect(route('items.index'));
 
     $item->refresh();
@@ -88,11 +90,9 @@ test('ゲストログイン終了後にアカウントを作成しても引き�
     $item = Item::factory()->guest($this->hashedSessionId)->create();
 
     $this->post(route('logout'));
-    $this->withCookie(config('session.cookie'), Session::id());
 
-    $this->post(route('register'), validRegistrationData([
-        'name' => 'ゲストログイン終了後作成ユーザー',
-    ]))->assertRedirect(route('items.index'));
+    registerWithOtp(['name' => 'ゲストログイン終了後作成ユーザー'])
+        ->assertRedirect(route('items.index'));
 
     $user = User::sole();
     expect($user->name)->toBe('ゲストログイン終了後作成ユーザー');
@@ -109,8 +109,7 @@ test('アカウント作成時に自分のゲストデータのみ引き継ぎ�
     $this->post(route('items.store'), validItemData(['name' => '自分の引き継ぎアイテム']));
     $myItem = Item::where('name', '自分の引き継ぎアイテム')->sole();
 
-    $this->post(route('register'), validRegistrationData())
-        ->assertRedirect(route('items.index'));
+    registerWithOtp();
 
     $myItem->refresh();
     $otherItem->refresh();
@@ -125,7 +124,7 @@ test('ゲストが「気になるもの」を1つも登録していない状態�
     /** @var TestCase $this */
     $this->assertDatabaseCount(Item::class, 0);
 
-    $this->post(route('register'), validRegistrationData())
+    registerWithOtp()
         ->assertRedirect(route('items.index'))
         ->assertSessionMissing('is_guest');
 

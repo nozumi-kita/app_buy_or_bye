@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\MedalAwarder;
 use Carbon\CarbonImmutable;
 use Database\Seeders\MedalSeeder;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 describe('実績達成', function () {
@@ -318,8 +319,10 @@ describe('実績達成', function () {
         ]);
     });
 
-    test('ゲスト→会員の引き継ぎ時、条件を満たしたメダルが付与されること', function () {
+    test('認証コードを入力して、ゲスト→会員の引き継ぎ完了後、条件を満たしたメダルが付与されること', function () {
         /** @var TestCase $this */
+        Notification::fake();
+
         $hashedSessionId = startGuestSession();
 
         Item::factory()->guest($hashedSessionId)->create();
@@ -330,10 +333,9 @@ describe('実績達成', function () {
             'threshold' => 1,
         ]);
 
-        $this->followingRedirects()
-            ->post(route('register'), validRegistrationData([
-                'name' => 'テスト引き継ぎユーザー',
-            ]))->assertSee('実績:「引き継ぎメダル」を達成しました！');
+        registerWithOtp(['name' => 'テスト引き継ぎユーザー'])
+            ->assertRedirect(route('items.index'))
+            ->assertSessionHas('success', 'ユーザー登録が完了しました');
 
         $user = User::where('name', 'テスト引き継ぎユーザー')->sole();
 

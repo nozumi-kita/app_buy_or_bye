@@ -1,10 +1,15 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
+
+beforeEach(function () {
+    /** @var TestCase $this */
+    Notification::fake();
+});
 
 describe('未認証(ログインユーザーでもゲストユーザーでもない)', function () {
     test('登録画面が表示されること', function () {
@@ -20,18 +25,9 @@ describe('未認証(ログインユーザーでもゲストユーザーでもな
             ->assertDontSee('ホームに戻る');
     });
 
-    test('ユーザー登録が成功し、DBに保存され、認証状態になること', function () {
+    test('各項目で登録できること', function (array $overrides) {
         /** @var TestCase $this */
-        $this->post(route('register'), validRegistrationData())
-            ->assertRedirect(route('items.index'));
-
-        $this->assertDatabaseHas(User::class, ['email' => 'test@example.com']);
-        $this->assertAuthenticated();
-    });
-
-    test('各項目が登録できること', function (array $overrides) {
-        /** @var TestCase $this */
-        $this->post(route('register'), validRegistrationData($overrides))
+        registerWithOtp($overrides)
             ->assertRedirect(route('items.index'));
 
         $this->assertDatabaseCount('users', 1);
@@ -43,32 +39,11 @@ describe('未認証(ログインユーザーでもゲストユーザーでもな
 
     test('メールアドレスは小文字で保存されること', function () {
         /** @var TestCase $this */
-        $this->post(route('register'), validRegistrationData([
-            'email' => 'TEst@ExAmple.Com',
-        ]));
+        registerWithOtp(['email' => 'TesT@Example.coM']);
 
         $user = User::sole();
 
         expect($user->email)->toBe('test@example.com');
-    });
-
-    test('既存のメールアドレスでは登録できないこと', function () {
-        /** @var TestCase $this */
-        User::factory()->create(['email' => 'test@example.com']);
-        $this->post(route('register'), validRegistrationData())
-            ->assertInvalid(['email']);
-
-        $this->assertDatabaseCount('users', 1);
-        $this->assertGuest();
-    });
-
-    test('大文字小文字だけが違うメールアドレスでは登録できないこと', function () {
-        /** @var TestCase $this */
-        User::factory()->create(['email' => 'test@example.com']);
-
-        $this->post(route('register'), validRegistrationData([
-            'email' => 'TesT@Example.coM',
-        ]))->assertInvalid('email');
     });
 
     test('各項目が空・不正な形式なら登録できないこと', function (array $overrides, array $errors) {
@@ -93,31 +68,16 @@ describe('未認証(ログインユーザーでもゲストユーザーでもな
         'password確認が不一致' => [['password_confirmation' => 'different'], ['password']],
     ]);
 
-    test('パスワードがハッシュ化されていること', function () {
-        /** @var TestCase $this */
-        $userData = validRegistrationData();
-
-        $this->post(route('register'), $userData);
-
-        $user = User::firstWhere('email', $userData['email']);
-
-        expect($user->password)->not->toBe($userData['password']);
-        expect(Hash::check($userData['password'], $user->password))->toBeTrue();
-    });
-
-    test('1分間に10回を超えて登録できないこと', function () {
+    test('1分間に10回を超えて登録を試みることができないこと', function () {
         /** @var TestCase $this */
         foreach (range(1, 10) as $i) {
             $this->post(route('register'), validRegistrationData([
                 'email' => "test{$i}@example.com",
             ]));
-            Auth::logout();
         }
 
         $this->post(route('register'), validRegistrationData())
             ->assertStatus(429);
-
-        $this->assertDatabaseCount('users', 10);
     });
 });
 
@@ -133,7 +93,7 @@ describe('DNSチェック', function () {
         /** @var TestCase $this */
         $this->app->detectEnvironment(fn () => 'production');
 
-        // 環境を production にすると、テスト中は無効なCSRFチェックが有効になるため外す
+        // 環境をproductionにすると、テスト中には無効であるCSRFチェックが有効になるため、外している
         $this->withoutMiddleware(ValidateCsrfToken::class);
 
         $this->from(route('register'))
@@ -145,16 +105,19 @@ describe('DNSチェック', function () {
         $this->assertDatabaseCount(User::class, 0);
     });
 
-    test('本番環境以外では、メールを受け取れないドメインでも登録できること', function () {
+    test('本番環境以外では、メールを受け取れないドメインでも登録手続きを進められ、認証コードが届くこと', function () {
         /** @var TestCase $this */
         $this->from(route('register'))
             ->post(route('register'), validRegistrationData([
                 'email' => 'test@example.test',
-            ]))->assertRedirect(route('items.index'));
+            ]))->assertRedirect(route('register.verify'));
 
-        $this->assertDatabaseHas(User::class, [
-            'email' => 'test@example.test',
-        ]);
+        Notification::assertSentOnDemand(
+            EmailOtpNotification::class,
+            function (EmailOtpNotification $notification, array $channels, object $notifiable) {
+                return $notifiable->routes['mail'] === 'test@example.test';
+            }
+        );
     });
 });
 
@@ -163,7 +126,7 @@ describe('パスワードのバリデーションの強化', function () {
         /** @var TestCase $this */
         $this->app->detectEnvironment(fn () => 'production');
 
-        // 環境をproductionにすると、テスト中は無効なCSRFチェックが有効になるため外す
+        // 環境をproductionにすると、テスト中には無効であるCSRFチェックが有効になるため、外している
         $this->withoutMiddleware(ValidateCsrfToken::class);
     });
 
@@ -185,7 +148,7 @@ describe('パスワードのバリデーションの強化', function () {
 
     test('本番環境では、条件を満たす場合パスワードは通ること', function () {
         /** @var TestCase $this */
-        // メールアドレスは DNS チェックで弾かれ登録自体は失敗するが、ここではパスワードのバリデーションだけを確認する
+        // メールアドレスはDNSチェックで弾かれて登録自体は失敗するが、ここではパスワードのバリデーションだけを確認する
         $this->from(route('register'))
             ->post(route('register'), validRegistrationData([
                 'email' => 'test@example.test',

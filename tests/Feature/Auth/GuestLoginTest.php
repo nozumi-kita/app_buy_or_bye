@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Support\GuestSession;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Session;
 use Tests\TestCase;
 
@@ -31,7 +32,7 @@ test('ゲストログイン時にセッションIDが更新されること', fun
     $this->post(route('guest-login'))
         ->assertRedirect(route('items.index'));
 
-    expect(Session::getId())->not()->toBe($userSessionId);
+    expect(Session::getId())->not->toBe($userSessionId);
 });
 
 test('ゲストログイン後、気になるもの一覧画面にアクセスできること', function () {
@@ -102,18 +103,18 @@ test('ゲストログイン中、ユーザー登録画面内に「ホームに�
         ->assertSee('ホームに戻る');
 });
 
-test('アカウント作成時にゲストログインの判定フラグのis_guestが消えること', function () {
+test('アカウント作成完了時にゲストログインの判定フラグのis_guestが消えること', function () {
     /** @var TestCase $this */
+    Notification::fake();
+
     startGuestSession();
 
-    $this->from(route('register'))
-        ->post(route('register'), validRegistrationData(['name' => '新規登録']))
-        ->assertRedirect(route('items.index'))
+    registerWithOtp()->assertRedirect(route('items.index'))
         ->assertSessionMissing('is_guest');
 
     $user = User::sole();
 
-    expect($user->name)->toBe('新規登録');
+    expect($user->email)->toBe('test@example.com');
 });
 
 test('ゲストログイン中に再度ゲストログインをしてもセッションIDは変わらないこと', function () {

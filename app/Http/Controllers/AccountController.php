@@ -21,7 +21,6 @@ class AccountController extends Controller
     {
         $user = $request->user();
         $user->name = $request->name();
-        $user->email = $request->email();
 
         $user->save();
 

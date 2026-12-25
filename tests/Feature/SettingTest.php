@@ -3,7 +3,6 @@
 use App\Models\Item;
 use App\Models\Medal;
 use App\Models\User;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Tests\TestCase;
 
 beforeEach(function () {
@@ -200,7 +199,7 @@ describe('設定編集画面', function () {
         $this->actingAs($this->user)
             ->get(route('account.edit'))
             ->assertOk()
-            ->assertSee(['Test太郎', 'test@example.com'])
+            ->assertSee('Test太郎')
             ->assertViewIs('account.edit');
     });
 
@@ -210,18 +209,15 @@ describe('設定編集画面', function () {
             ->from(route('account.edit'))
             ->put(route('account.update'), [
                 'name' => 'Test花子',
-                'email' => 'test_hanako@example.com',
                 'password' => 'password',
             ])
             ->assertRedirect(route('settings.index'));
 
         $this->assertDatabaseMissing(User::class, [
             'name' => 'Test太郎',
-            'email' => 'test@example.com',
         ])
             ->assertDatabaseHas(User::class, [
                 'name' => 'Test花子',
-                'email' => 'test_hanako@example.com',
             ]);
     });
 
@@ -238,88 +234,23 @@ describe('設定編集画面', function () {
         'nameが50文字' => [['name' => str_repeat('a', 50)]],
     ]);
 
-    test('メールアドレスは小文字で保存されること', function () {
-        /** @var TestCase $this */
-        $this->actingAs($this->user)
-            ->from(route('account.edit'))
-            ->put(route('account.update'), validAccountUpdateData([
-                'email' => 'Different@ExAmple.Com',
-            ]))
-            ->assertRedirect(route('settings.index'));
-
-        $user = User::sole();
-
-        expect($user->email)->toBe('different@example.com');
-    });
-
-    test('既存のメールアドレスには更新できないこと', function () {
-        /** @var TestCase $this */
-        User::factory()->create([
-            'name' => '他のユーザー',
-            'email' => 'other_user@example.com',
-        ]);
-
-        $this->actingAs($this->user)
-            ->from(route('account.edit'))
-            ->put(route('account.update'), validAccountUpdateData([
-                'email' => 'other_user@example.com',
-            ]))->assertInvalid('email');
-
-        $userId = $this->user->id;
-
-        $this->assertDatabaseMissing(User::class, [
-            'id' => $userId,
-            'email' => 'other_user@example.com',
-        ]);
-
-        $this->assertDatabaseHas(User::class, [
-            'id' => $userId,
-            'email' => 'test@example.com',
-        ]);
-    });
-
-    test('大文字小文字だけが違うメールアドレスを入力しても、既存のメールアドレスには更新できないこと', function () {
-        /** @var TestCase $this */
-        User::factory()->create(['email' => 'other_user@example.com']);
-
-        $this->actingAs($this->user)
-            ->from(route('account.edit'))
-            ->put(route('account.update'), validAccountUpdateData([
-                'email' => 'OTHER_USER@EXAMPLE.COM',
-            ]))->assertRedirect(route('account.edit'))
-            ->assertInvalid('email');
-
-        $this->user->refresh();
-
-        expect($this->user->email)->toBe('test@example.com');
-    });
-
     test('各項目が空・不正な形式なら更新できないこと', function (array $overrides, array $errors) {
         /** @var TestCase $this */
         $this->actingAs($this->user)
             ->from(route('account.edit'))
             ->put(route('account.update'), validAccountUpdateData([
                 'name' => 'Test太郎',
-                'email' => 'test_hanako@example.com',
                 ...$overrides,
             ]))->assertRedirect(route('account.edit'))
             ->assertInvalid($errors);
 
-        expect(User::sole()->only(['name', 'email']))
+        expect(User::sole()->only(['name']))
             ->toBe([
                 'name' => 'Test太郎',
-                'email' => 'test@example.com',
             ]);
     })->with([
         'nameが空' => [['name' => ''], ['name']],
         'nameが50文字を超える' => [['name' => str_repeat('a', 51)], ['name']],
-        'emailが空' => [['email' => ''], ['email']],
-        'emailにドメインがない' => [['email' => 'email'], ['email']],
-        'emailがドットレスドメインである' => [['email' => 'test@test'], ['email']],
-        'emailに引用符が入っている' => [['email' => '"test"@example.com'], ['email']],
-        'emailにカッコが入っている' => [['email' => '(test)@example.com'], ['email']],
-        'emailにIPアドレス(IPV4)が直書きされている' => [['email' => 'test@[192.0.2.1]'], ['email']],
-        'emailにIPアドレス(IPV6)が直書きされている' => [['email' => 'test@[IPv6:2001:db8::1]'], ['email']],
         'passwordが空' => [['password' => ''], ['password']],
         'passwordが違う' => [['password' => 'wrongpassword'], ['password']],
     ]);
@@ -430,63 +361,24 @@ describe('設定編集画面', function () {
         /** @var TestCase $this */
         $otherUser = User::factory()->create([
             'name' => '他のユーザー',
-            'email' => 'other_user@example.com',
         ]);
 
         $this->actingAs($this->user)
             ->from(route('account.edit'))
             ->put(route('account.update'), validAccountUpdateData([
                 'name' => '私の名前',
-                'email' => 'my_email@example.com',
             ]))->assertRedirect(route('settings.index'));
 
         $otherUser->refresh();
 
-        expect($otherUser->only(['name', 'email']))->toBe([
+        expect($otherUser->only(['name']))->toBe([
             'name' => '他のユーザー',
-            'email' => 'other_user@example.com',
         ]);
 
         $this->user->refresh();
 
-        expect($this->user->only(['name', 'email']))->toBe([
+        expect($this->user->only(['name']))->toBe([
             'name' => '私の名前',
-            'email' => 'my_email@example.com',
         ]);
-    });
-
-    describe('DNSチェック', function () {
-        test('本番環境では、メールを受け取れないドメインでは更新できないこと', function () {
-            /** @var TestCase $this */
-            $this->app->detectEnvironment(fn () => 'production');
-
-            // 環境を production にすると、テスト中は無効なCSRFチェックが有効になるため外す
-            $this->withoutMiddleware(ValidateCsrfToken::class);
-
-            $this->actingAs($this->user)
-                ->from(route('account.edit'))
-                ->put(route('account.update'), validAccountUpdateData([
-                    'email' => 'test@example.test',
-                ]))->assertRedirect(route('account.edit'))
-                ->assertInvalid('email');
-
-            $this->assertDatabaseCount(User::class, 1);
-            $this->assertDatabaseHas(User::class, [
-                'email' => 'test@example.com',
-            ]);
-        });
-
-        test('本番環境以外では、メールを受け取れないドメインでも更新できること', function () {
-            /** @var TestCase $this */
-            $this->actingAs($this->user)
-                ->from(route('account.edit'))
-                ->put(route('account.update'), validAccountUpdateData([
-                    'email' => 'test@example.test',
-                ]))->assertRedirect(route('settings.index'));
-
-            $this->assertDatabaseHas(User::class, [
-                'email' => 'test@example.test',
-            ]);
-        });
     });
 });

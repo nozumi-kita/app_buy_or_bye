@@ -22,6 +22,7 @@
                         <label for="name">ユーザー名</label>
                         <x-element.input
                             name="name"
+                            :value="$otp?->payload['name']"
                             autocomplete="name"
                             placeholder="例) 山田太郎"
                             autofocus
@@ -33,6 +34,7 @@
                         <label for="email">メールアドレス</label>
                         <x-element.input
                             name="email"
+                            :value="$otp?->email"
                             type="email"
                             autocomplete="username"
                             placeholder="例) user@example.com"
@@ -63,7 +65,7 @@
                         />
                     </div>
                     <x-element.button type="submit">
-                        ユーザー登録
+                        認証コードを送信
                     </x-element.button>
                 </form>
             </div>

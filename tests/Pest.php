@@ -1,9 +1,13 @@
 <?php
 
 use App\Enums\ItemStatus;
+use App\Notifications\EmailOtpNotification;
 use App\Support\GuestSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /*
@@ -53,7 +57,7 @@ function startGuestSession(): string
         ->post(route('guest-login'))
         ->assertRedirect(route('items.index'));
 
-    test()->withCookie(config('session.cookie'), Session::getId());
+    keepSession();
 
     return GuestSession::hashedSessionId();
 }
@@ -65,4 +69,45 @@ function validAccountUpdateData(array $overrides = []): array
         'email' => 'test@example.com',
         'password' => 'password',
     ], $overrides);
+}
+
+function keepSession(): void
+{
+    test()->withCookie(config('session.cookie'), Session::getId());
+}
+
+function sentOtpCode(string $email): ?string
+{
+    $code = null;
+
+    Notification::assertSentOnDemand(
+        EmailOtpNotification::class,
+        function (EmailOtpNotification $notification, array $channels, object $notifiable) use ($email, &$code) {
+            $matches = $notifiable->routes['mail'] === $email;
+
+            if ($matches) {
+                $code = $notification->code;
+            }
+
+            return $matches;
+        });
+
+    return $code;
+}
+
+function wrongOtpCode(string $code): string
+{
+    return $code === '000000' ? '111111' : '000000';
+}
+
+function registerWithOtp(array $overrides = []): TestResponse
+{
+    keepSession();
+
+    $data = validRegistrationData($overrides);
+
+    test()->post(route('register'), $data)
+        ->assertRedirect(route('register.verify'));
+
+    return test()->post(route('register.verify'), ['code' => sentOtpCode(Str::lower($data['email']))]);
 }

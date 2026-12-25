@@ -21,19 +21,6 @@
                     <p class="text-error mt-2">{{ $message }}</p>
                 @enderror
             </div>
-            <div class="flex flex-col gap-2">
-                <label for="email">メールアドレス</label>
-                <x-element.input
-                    name="email"
-                    type="email"
-                    :value="$user->email"
-                    placeholder="例) user@example.com"
-                    required
-                />
-                @error('email')
-                    <p class="text-error mt-2">{{ $message }}</p>
-                @enderror
-            </div>
             <div class="flex flex-col gap-2 mb-2">
                 <label for="password">パスワード</label>
                 <x-element.input

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Email;
 use Illuminate\Validation\Rules\Password;
@@ -50,6 +51,20 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('register-verify', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('password.email', function (Request $request) {
+            $email = $request->input('email');
+
+            return [
+                Limit::perMinute(5)->by('ip-minute:'.$request->ip()),
+                Limit::perHour(10)->by('ip-hour:'.$request->ip()),
+                Limit::perHour(5)->by('email:'.(is_string($email) ? Str::lower($email) : $request->ip())),
+            ];
+        });
+
+        RateLimiter::for('password.update', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
         });
 
         RateLimiter::for('guest-login', function (Request $request) {

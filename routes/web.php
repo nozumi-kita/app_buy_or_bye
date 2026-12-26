@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GuestSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RegisterOtpController;
 use App\Http\Controllers\ItemController;
@@ -39,6 +41,20 @@ Route::controller(RegisterOtpController::class)->middleware('guest')->group(func
     Route::post('/register/resend', 'resend')
         ->middleware('throttle:register')
         ->name('register.resend');
+});
+
+Route::controller(PasswordResetLinkController::class)->middleware('guest')->group(function () {
+    Route::get('/forgot-password', 'create')->name('password.request');
+    Route::post('/forgot-password', 'store')
+        ->middleware('throttle:password.email')
+        ->name('password.email');
+});
+
+Route::controller(NewPasswordController::class)->middleware('guest')->group(function () {
+    Route::get('/reset-password/{token}', 'create')->name('password.reset');
+    Route::post('/reset-password', 'store')
+        ->middleware('throttle:password.update')
+        ->name('password.update');
 });
 
 Route::post('/guest-login', GuestSessionController::class)

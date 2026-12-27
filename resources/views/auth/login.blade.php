@@ -40,6 +40,11 @@
                                 required
                             />
                             <x-element.input-error name="password" />
+                            <div class="flex justify-end">
+                                <x-element.link :href="route('password.request')">
+                                    パスワードリセット
+                                </x-element.link>
+                            </div>
                         </div>
                         <x-element.button type="submit">
                             ログイン
@@ -88,6 +93,7 @@
                         </x-element.link>
                     </p>
                 </div>
+
             </div>
         </section>
     </section>

@@ -130,21 +130,16 @@ describe('パスワードのバリデーションの強化', function () {
         $this->withoutMiddleware(ValidateCsrfToken::class);
     });
 
-    test('本番環境では、大文字・小文字・記号・数字いずれかが足りない場合バリデーションで弾かれること', function (string $password) {
+    test('本番環境では、15文字未満の場合、バリデーションで弾かれること', function () {
         /** @var TestCase $this */
         $this->from(route('register'))
             ->post(route('register'), validRegistrationData([
                 'email' => 'test@example.test',
-                'password' => $password,
-                'password_confirmation' => $password,
+                'password' => '1234567890abcd',
+                'password_confirmation' => '1234567890abcd',
             ]))->assertRedirect(route('register'))
-            ->assertInvalid('password');
-    })->with([
-        '小文字なし' => ['PASSWORD1@'],
-        '大文字なし' => ['password1@'],
-        '記号なし' => ['PASSword1'],
-        '数字なし' => ['PASSword@'],
-    ]);
+            ->assertInvalid(['password' => '15文字以上']);
+    });
 
     test('本番環境では、条件を満たす場合パスワードは通ること', function () {
         /** @var TestCase $this */
@@ -152,8 +147,8 @@ describe('パスワードのバリデーションの強化', function () {
         $this->from(route('register'))
             ->post(route('register'), validRegistrationData([
                 'email' => 'test@example.test',
-                'password' => 'Tdsfdd@1',
-                'password_confirmation' => 'Tdsfdd@1',
+                'password' => 'pandasnacktoast',
+                'password_confirmation' => 'pandasnacktoast',
             ]))->assertValid('password');
     });
 
@@ -163,9 +158,9 @@ describe('パスワードのバリデーションの強化', function () {
         $this->from(route('register'))
             ->post(route('register'), validRegistrationData([
                 'email' => 'test@example.test',
-                'password' => 'PASSword@1',
-                'password_confirmation' => 'PASSword@1',
+                'password' => 'passwordpassword',
+                'password_confirmation' => 'passwordpassword',
             ]))->assertRedirect(route('register'))
-            ->assertInvalid('password');
+            ->assertInvalid(['password' => 'パスワードは情報漏洩した可能性があります。']);
     });
 });

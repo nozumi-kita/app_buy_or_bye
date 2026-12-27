@@ -51,7 +51,7 @@
                             placeholder="パスワードを入力"
                             required
                         />
-                        <p class="text-sm">8文字以上で、大文字・小文字・数字・記号を全て含むこと</p>
+                        <p class="text-sm">15文字以上で入力してください。</p>
                         <x-element.input-error name="password" />
                     </div>
                     <div class="flex flex-col gap-2">

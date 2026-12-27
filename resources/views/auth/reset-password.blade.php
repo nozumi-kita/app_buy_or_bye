@@ -18,6 +18,7 @@
                         placeholder="パスワードを入力"
                         required
                     />
+                    <p class="text-sm">15文字以上で入力してください。</p>
                     <x-element.input-error name="password" />
                 </div>
                 <div class="flex flex-col gap-2">

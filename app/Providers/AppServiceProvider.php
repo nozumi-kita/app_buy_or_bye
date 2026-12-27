@@ -38,11 +38,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Password::defaults(function () {
-            $rule = Password::min(8);
-
             return $this->app->isProduction()
-                ? $rule->mixedCase()->symbols()->numbers()->uncompromised()
-                : $rule;
+                ? Password::min(15)->uncompromised()
+                : Password::min(8);
         });
 
         RateLimiter::for('register', function (Request $request) {

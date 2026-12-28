@@ -48,6 +48,7 @@ class RegisterOtpController extends Controller
                 $user->password = $otp->payload['password'];
                 $user->email_verified_at = now();
                 $user->save();
+                $user->profile()->create();
 
                 if (GuestSession::isActive()) {
                     ItemOwner::current()->transferItemsTo($user);

@@ -24,4 +24,18 @@ class ProfileFactory extends Factory
             'monthly_notification_enabled' => false,
         ];
     }
+
+    public function weeklyNotificationOn(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'weekly_notification_enabled' => true,
+        ]);
+    }
+
+    public function monthlyNotificationOn(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'monthly_notification_enabled' => true,
+        ]);
+    }
 }

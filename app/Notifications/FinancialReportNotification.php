@@ -57,6 +57,7 @@ class FinancialReportNotification extends Notification implements ShouldBeEncryp
     {
         $period = $this->report->periodLabel();
         $type = $this->report->period_type->label();
+        $medals = $this->report->acquiredMedals();
 
         return (new MailMessage)
             ->subject("{$type}レポート({$period})")
@@ -65,6 +66,9 @@ class FinancialReportNotification extends Notification implements ShouldBeEncryp
             ->line('購入を見送った金額'.': '.format_jpy($this->report->amount_purchase_avoided))
             ->line('購入した金額'.': '.format_jpy($this->report->amount_spent))
             ->line('期間終了時点の保留中金額'.': '.format_jpy($this->report->amount_pending))
+            ->line('獲得したメダル')
+            ->lineIf($medals->isEmpty(), 'この期間に獲得したメダルはありません。')
+            ->lines($medals->map(fn ($medal) => "・{$medal->name}"))
             ->salutation(config('app.name'));
     }
 

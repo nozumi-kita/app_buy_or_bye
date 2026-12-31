@@ -58,6 +58,31 @@
                 <p>ログインに必要なパスワードを変更します。</p>
             </div>
             <div class="flex flex-col rounded-md border border-line">
+                <h3 class="text-xl px-4 pt-2 pb-4">ログアウト</h3>
+                <div class="flex flex-col">
+                    <p class="px-4 pb-4">アカウントからログアウトします。</p>
+                    <x-element.modal class="self-end mb-4 mr-4">
+                        <x-slot:trigger>
+                            <x-element.button theme="secondary" :full-width="false" class="px-3">
+                                ログアウト
+                            </x-element.button>
+                        </x-slot:trigger>
+                        <p>ログアウトします。本当によろしいですか？</p>
+                        <div class="flex flex-col">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <div class="grid grid-cols-2 gap-3">
+                                    <x-element.modal-close />
+                                    <x-element.button type="submit">
+                                        ログアウトする
+                                    </x-element.button>
+                                </div>
+                            </form>
+                        </div>
+                    </x-element.modal>
+                </div>
+            </div>
+            <div class="flex flex-col rounded-md border border-line">
                 <h3 class="text-xl px-4 pt-2 pb-4">アカウント削除</h3>
                 <div class="flex flex-col">
                     <x-element.input-error name="password" class="mb-2 px-4" />

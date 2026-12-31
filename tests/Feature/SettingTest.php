@@ -23,6 +23,15 @@ describe('設定画面', function () {
             ->assertSee(['Test太郎', 'test@example.com']);
     });
 
+    test('ログアウトボタンが表示されること', function () {
+        /** @var TestCase $this */
+        $this->actingAs($this->user)
+            ->get(route('settings.index'))
+            ->assertOk()
+            ->assertSee('アカウントからログアウトします。')
+            ->assertSee(route('logout'));
+    });
+
     test('他のユーザーの情報が表示されないこと', function () {
         /** @var TestCase $this */
         User::factory()->create([

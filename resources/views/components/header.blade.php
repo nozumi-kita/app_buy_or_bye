@@ -31,25 +31,6 @@
                             設定
                         </x-element.navigation-item>
                     </li>
-                    <li>
-                        <x-element.modal>
-                            <x-slot:trigger>
-                                <x-element.navigation-item icon="arrow-right-start-on-rectangle">
-                                    ログアウト
-                                </x-element.navigation-item>
-                            </x-slot:trigger>
-                            <p class="mb-2">ログアウトします。本当によろしいですか？</p>
-                            <div class="grid grid-cols-2 gap-3">
-                                <x-element.modal-close />
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <x-element.button type="submit">
-                                        ログアウト
-                                    </x-element.button>
-                                </form>
-                            </div>
-                        </x-element.modal>
-                    </li>
                 @else
                     <li>
                         <x-element.navigation-item :href="route('register')" icon="user-plus">

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountEmailController;
 use App\Http\Controllers\AccountEmailOtpController;
+use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSuspensionController;
@@ -82,6 +83,11 @@ Route::controller(AccountController::class)->middleware('auth')->group(function 
     Route::delete('/account', 'destroy')
         ->middleware('throttle:account.destroy')
         ->name('account.destroy');
+});
+
+Route::controller(AccountNotificationController::class)->middleware('auth')->group(function () {
+    Route::get('/account/notifications/', 'edit')->name('account.notifications');
+    Route::put('/account/notifications/', 'update');
 });
 
 Route::controller(AccountEmailController::class)->middleware('auth')->group(function () {

@@ -45,8 +45,15 @@
             </div>
             <div class="border border-line rounded-md px-4 pt-2 pb-4">
                 <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl">レポート通知設定</h3>
+                    <x-element.icon-button :href="route('account.notifications')" icon="pencil-square" label="通知設定を変更" />
+                </div>
+                <p>ユーザーの購買行動のレポートをメールで通知します。</p>
+            </div>
+            <div class="border border-line rounded-md px-4 pt-2 pb-4">
+                <div class="flex justify-between items-center mb-4">
                     <h3 class="text-xl">パスワード変更</h3>
-                    <x-element.icon-button :href="route('account.password')" icon="pencil-square" label="編集" />
+                    <x-element.icon-button :href="route('account.password')" icon="pencil-square" label="パスワード変更" />
                 </div>
                 <p>ログインに必要なパスワードを変更します。</p>
             </div>

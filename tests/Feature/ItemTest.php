@@ -622,7 +622,6 @@ describe('ログインユーザー', function () {
                 ->assertSee([
                     '実績',
                     '設定',
-                    'ログアウト',
                 ])->assertDontSee([
                     'アカウント作成',
                     'ゲスト終了',

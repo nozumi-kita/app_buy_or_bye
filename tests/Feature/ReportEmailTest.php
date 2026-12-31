@@ -16,6 +16,14 @@ beforeEach(function () {
     Notification::fake();
 });
 
+test('週次・月次レポートの通知設定画面が表示されること', function () {
+    /** @var TestCase $this */
+    $this->actingAs($this->user)
+        ->get(route('account.notifications'))
+        ->assertOk()
+        ->assertViewIs('account.notifications.edit');
+});
+
 test('週次・月次レポートの送信のオン・オフの設定が保存されること', function () {
     /** @var TestCase $this */
     $userProfile = $this->user->profile;

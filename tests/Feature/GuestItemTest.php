@@ -39,6 +39,46 @@ describe('ゲストユーザー', function () {
             expect($item->hashed_session_id)->toBe(hash('sha256', Session::getId()));
         });
 
+        test('1分間の登録試行回数は20回までであり、セッションを変更しても同じIPからのリクエストなら制限が適用されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+
+            foreach (range(1, 20) as $_) {
+                $this->post(route('items.store'), validItemData())
+                    ->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '登録が完了しました');
+            }
+
+            $this->post(route('items.store'), validItemData())
+                ->assertStatus(429);
+
+            $this->post(route('logout'));
+            startGuestSession();
+
+            $this->post(route('items.store'), validItemData())
+                ->assertStatus(429);
+        });
+
+        test('1分間の登録試行回数は20回までであり、1分経過すると制限が解除されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+
+            foreach (range(1, 20) as $_) {
+                $this->post(route('items.store'), validItemData())
+                    ->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '登録が完了しました');
+            }
+
+            $this->post(route('items.store'), validItemData())
+                ->assertStatus(429);
+
+            $this->travel(1)->minutes();
+
+            $this->post(route('items.store'), validItemData())
+                ->assertRedirect(route('items.index'))
+                ->assertSessionHas('success', '登録が完了しました');
+        });
+
         test('登録した「気になるもの」が表示されること', function () {
             /** @var TestCase $this */
             $this->post(route('items.store'), validItemData([
@@ -97,6 +137,67 @@ describe('ゲストユーザー', function () {
                 'name' => '更新後',
                 'status' => ItemStatus::Purchased,
             ]);
+        });
+
+        test('1分間の更新試行回数は20回までであり、1分経過すると制限が解除されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+
+            $item = Item::factory()->guest($this->hashedSessionId)->create();
+
+            foreach (range(1, 20) as $_) {
+                $this->put(route('items.update', $item), validItemDataUpdate([
+                    'name' => 'ゲストアイテム',
+                ]))->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '更新が完了しました');
+            }
+
+            $this->put(route('items.update', $item), validItemDataUpdate([
+                'name' => '更新成功',
+            ]))->assertStatus(429);
+
+            expect($item->refresh()->name)->toBe('ゲストアイテム');
+
+            $this->travel(1)->minutes();
+
+            $this->put(route('items.update', $item), validItemDataUpdate([
+                'name' => '更新成功',
+            ]))->assertRedirect(route('items.index'))
+                ->assertSessionHas('success', '更新が完了しました');
+
+            expect($item->refresh()->name)->toBe('更新成功');
+        });
+
+        test('1分間の更新試行回数は20回までであり、セッションを変更しても同一IPからのリクエストなら制限されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+
+            $item = Item::factory()->guest($this->hashedSessionId)->create();
+
+            foreach (range(1, 20) as $_) {
+                $this->put(route('items.update', $item), validItemDataUpdate([
+                    'name' => 'ゲストアイテム',
+                ]))->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '更新が完了しました');
+            }
+
+            $this->put(route('items.update', $item), validItemDataUpdate([
+                'name' => '更新成功',
+            ]))->assertStatus(429);
+
+            expect($item->refresh()->name)->toBe('ゲストアイテム');
+
+            $this->post(route('logout'));
+            $newHashedSessionId = startGuestSession();
+            $newItem = Item::factory()->guest($newHashedSessionId)->create([
+                'name' => '新しいゲストアイテム',
+            ]);
+
+            $this->put(route('items.update', $newItem), validItemDataUpdate([
+                'name' => '更新成功',
+            ]))->assertStatus(429);
+
+            expect($newItem->refresh()->name)->toBe('新しいゲストアイテム');
         });
 
         test('気になるものを削除できること', function () {

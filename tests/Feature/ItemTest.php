@@ -257,6 +257,29 @@ describe('ログインユーザー', function () {
             '価格が10,000,000を超える' => [['price' => 10000001], ['price']],
             'メモが500文字を超える' => [['memo' => str_repeat('a', 501)], ['memo']],
         ]);
+
+        test('1分間の登録試行回数は20回までであり、1分経過すると制限が解除されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+            $this->actingAs($this->user);
+
+            foreach (range(1, 20) as $_) {
+                $this->post(route('items.store'), validItemData())
+                    ->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '登録が完了しました');
+            }
+
+            $this->post(route('items.store'), validItemData())
+                ->assertStatus(429);
+
+            $this->assertDatabaseCount(Item::class, 20);
+
+            $this->travel(1)->minutes();
+
+            $this->post(route('items.store'), validItemData())
+                ->assertRedirect(route('items.index'))
+                ->assertSessionHas('success', '登録が完了しました');
+        });
     });
 
     describe('詳細表示', function () {
@@ -514,6 +537,36 @@ describe('ログインユーザー', function () {
             'パラメータが存在しない数字である' => [10000],
             'パラメータに文字列が入っている' => ['string'],
         ]);
+
+        test('1分間の更新試行回数は20回までであり、1分経過すると制限が解除されること', function () {
+            /** @var TestCase $this */
+            $this->freezeTime();
+            $this->actingAs($this->user);
+
+            $item = Item::factory()->for($this->user)->create();
+
+            foreach (range(1, 20) as $_) {
+                $this->put(route('items.update', $item), validItemDataUpdate([
+                    'name' => 'テストアイテム',
+                ]))->assertRedirect(route('items.index'))
+                    ->assertSessionHas('success', '更新が完了しました');
+            }
+
+            $this->put(route('items.update', $item), validItemDataUpdate([
+                'name' => '更新失敗',
+            ]))->assertStatus(429);
+
+            expect($item->refresh()->name)->toBe('テストアイテム');
+
+            $this->travel(1)->minutes();
+
+            $this->put(route('items.update', $item), validItemDataUpdate([
+                'name' => '更新成功',
+            ]))->assertRedirect(route('items.index'))
+                ->assertSessionHas('success', '更新が完了しました');
+
+            expect($item->refresh()->name)->toBe('更新成功');
+        });
     });
 
     describe('削除', function () {

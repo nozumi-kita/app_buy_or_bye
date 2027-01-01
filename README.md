@@ -8,7 +8,7 @@
 
 ## スクリーンショット
 
-<img width="2936" height="1596" alt="login" src="https://github.com/user-attachments/assets/1e20b73f-3ec9-4212-9664-19a8e1a46ed3" />
+<img width="2936" height="1596" alt="login" src="https://github.com/user-attachments/assets/baa90657-d4ec-4ea2-b170-100213ca1371" />
 <img width="2942" height="1670" alt="top" src="https://github.com/user-attachments/assets/e788e947-8da6-4dc8-9ca2-b48b2d6e538c" />
 <img width="2938" height="1670" alt="account-delete" src="https://github.com/user-attachments/assets/0f2b29b4-8c44-48b8-8247-0310bf131442" />
 <img width="300" alt="sp-login" src="https://github.com/user-attachments/assets/9988ffd2-a295-4ae8-b738-8e39287afbaf" />

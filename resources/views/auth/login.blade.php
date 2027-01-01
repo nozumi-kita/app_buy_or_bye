@@ -1,9 +1,29 @@
 <x-layouts.guest>
     <section class="w-full md:grid md:grid-cols-2">
-        <section class="hidden border-line border-r-2 md:block">
-            <div class="flex flex-col items-center min-h-dvh justify-center">
-                <img class="block size-25 mb-2" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
-                <h2 class="text-3xl">Look before you leap.</h2>
+        <section class="hidden border-line border-r-2 md:block px-6">
+            <div class="flex flex-col items-center min-h-dvh justify-center gap-10">
+                <div class="flex flex-col items-center">
+                    <img class="block size-25 mb-2" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
+                    <h2 class="text-3xl mb-4">Look before you leap.</h2>
+                    <p class="text-lg">買う前に立ち止まる、衝動買い防止アプリ</p>
+                </div>
+                <div class="flex flex-col border border-line rounded p-6 gap-6">
+                    <ol class="flex flex-col gap-6">
+                        <li class="flex items-center gap-2">
+                            <x-icon.plus size="size-7" class="shrink-0" />
+                            <p>欲しいものを見つけたら、「気になるもの」に登録して購入を保留します。</p>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <x-icon.pencil-square size="size-7" class="shrink-0" />
+                            <p>時間をおいて、見送ったか、購入したかを記録します。</p>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <x-icon.chart-bar size="size-7" class="shrink-0" />
+                            <p>見送った金額と購入した金額を、レポートで振り返ることができます。</p>
+                        </li>
+                    </ol>
+                    <p class="text-sm text-fg-muted">※レポートの利用にはユーザー登録が必要です。</p>
+                </div>
             </div>
         </section>
         <section class="mx-auto w-full max-w-md px-2 flex flex-col min-h-dvh justify-center">
@@ -12,7 +32,8 @@
                     {{ session('success') }}
                 </x-element.flash>
             @endif
-            <img class="block mx-auto size-15 mb-4 md:hidden" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
+            <img class="block mx-auto size-15 mb-2 md:hidden" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
+            <p class="text-lg mb-6 text-center md:hidden">買う前に立ち止まる、衝動買い防止アプリ</p>
             <h1 class="mb-4 text-2xl text-center md:mb-8">ログイン</h1>
             <div>
                 <div class="mx-4 md:mx-6 md:mb-2">
@@ -93,7 +114,6 @@
                         </x-element.link>
                     </p>
                 </div>
-
             </div>
         </section>
     </section>

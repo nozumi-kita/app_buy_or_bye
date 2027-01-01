@@ -65,6 +65,8 @@ Route::post('/guest-login', GuestSessionController::class)
 
 Route::resource('items', ItemController::class)
     ->middleware(EnsureAuthenticatedOrGuestSession::class)
+    ->middlewareFor('store', 'throttle:items.store')
+    ->middlewareFor('update', 'throttle:items.update')
     ->whereNumber('item');
 
 Route::get('/medals', MedalController::class)

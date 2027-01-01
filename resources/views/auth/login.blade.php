@@ -4,7 +4,6 @@
             <div class="flex flex-col items-center min-h-dvh justify-center gap-10">
                 <div class="flex flex-col items-center">
                     <img class="block size-25 mb-2" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
-                    <h2 class="text-3xl mb-4">Look before you leap.</h2>
                     <p class="text-lg">買う前に立ち止まる、衝動買い防止アプリ</p>
                 </div>
                 <div class="flex flex-col border border-line rounded p-6 gap-6">

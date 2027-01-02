@@ -222,3 +222,36 @@ test('ログインに5回連続で失敗後、59秒の経過では再度ログ�
 
     $this->assertGuest();
 });
+
+test('ログイン状態の保持を有効にした場合、remember_tokenに値が入ること', function () {
+    /** @var TestCase $this */
+    $user = User::factory()->create();
+
+    expect($user->remember_token)->toBeNull();
+
+    $this->post(route('login'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => 1,
+    ])->assertRedirect(route('items.index'));
+
+    $this->assertAuthenticatedAs($user);
+
+    expect($user->refresh()->remember_token)->not->toBeNull();
+});
+
+test('ログイン状態の保持を有効にしていない場合、remember_tokenは空であること', function () {
+    /** @var TestCase $this */
+    $user = User::factory()->create();
+
+    expect($user->remember_token)->toBeNull();
+
+    $this->post(route('login'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(route('items.index'));
+
+    $this->assertAuthenticatedAs($user);
+
+    expect($user->refresh()->remember_token)->toBeNull();
+});

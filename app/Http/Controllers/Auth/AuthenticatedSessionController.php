@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
             $isSuspended = $user->isSuspended();
 
             return ! $isSuspended;
-        });
+        }, $request->remember());
 
         if ($isSuspended) {
             throw ValidationException::withMessages([

@@ -32,11 +32,11 @@
                 </x-element.flash>
             @endif
             <img class="block mx-auto size-15 mb-2 md:hidden" src="{{ asset('images/app-logo.svg') }}" alt="Buy or Bye">
-            <p class="text-lg mb-6 text-center md:hidden">買う前に立ち止まる、衝動買い防止アプリ</p>
+            <p class="text-lg mb-4 text-center md:hidden">買う前に立ち止まる、衝動買い防止アプリ</p>
             <h1 class="mb-4 text-2xl text-center md:mb-8">ログイン</h1>
             <div>
                 <div class="mx-4 md:mx-6 md:mb-2">
-                    <form class="gap-6 flex flex-col md:gap-8" method="POST" action="{{ route('login') }}">
+                    <form class="gap-4 flex flex-col md:gap-4" method="POST" action="{{ route('login') }}">
                         @csrf
                         <div class="flex flex-col gap-2">
                             <label for="email">メールアドレス</label>
@@ -60,15 +60,27 @@
                                 required
                             />
                             <x-element.input-error name="password" />
-                            <div class="flex justify-end">
-                                <x-element.link :href="route('password.request')">
-                                    パスワードリセット
-                                </x-element.link>
-                            </div>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input
+                                    class="cursor-pointer"
+                                    type="checkbox"
+                                    name="remember"
+                                    value="1"
+                                    @checked(old('remember'))
+                                >
+                                <span>ログイン状態を一定期間保持する</span>
+                            </label>
                         </div>
                         <x-element.button type="submit">
                             ログイン
                         </x-element.button>
+                        <div class="flex justify-end">
+                            <x-element.link :href="route('password.request')">
+                                パスワードをお忘れの方
+                            </x-element.link>
+                        </div>
                     </form>
                     <div class="relative flex items-center justify-center my-2 md:my-6">
                         <span class="absolute inset-x-0 h-px bg-line"></span>

@@ -29,6 +29,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'email', 'string'],
             'password' => ['required', 'string'],
+            'remember' => ['boolean'],
         ];
     }
 
@@ -40,6 +41,11 @@ class LoginRequest extends FormRequest
     public function password(): string
     {
         return $this->validated('password');
+    }
+
+    public function remember(): bool
+    {
+        return $this->boolean('remember');
     }
 
     public function credentials(): array

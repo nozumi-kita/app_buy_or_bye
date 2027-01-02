@@ -8,7 +8,7 @@
 
 ## スクリーンショット
 
-<img width="2936" height="1596" alt="login" src="https://github.com/user-attachments/assets/baa90657-d4ec-4ea2-b170-100213ca1371" />
+<img width="2938" height="1578" alt="CleanShot 2027-01-02 at 15 53 58@2x" src="https://github.com/user-attachments/assets/b6a1be5f-1fa5-4407-ae6e-9287c025daab" />
 <img width="2942" height="1670" alt="top" src="https://github.com/user-attachments/assets/e788e947-8da6-4dc8-9ca2-b48b2d6e538c" />
 <img width="2938" height="1670" alt="account-delete" src="https://github.com/user-attachments/assets/0f2b29b4-8c44-48b8-8247-0310bf131442" />
 <img width="300" alt="sp-login" src="https://github.com/user-attachments/assets/9988ffd2-a295-4ae8-b738-8e39287afbaf" />
@@ -30,7 +30,7 @@
 
 ### ユーザー認証機能
 
-- ログイン(メールアドレス、パスワード)
+- ログイン(メールアドレス、パスワード、ログイン保持)
 - ゲストログイン
 - ユーザー登録(ユーザー名、メールアドレス、パスワード)
     - メールアドレスに認証コードが届き、それを確認画面で入力することで登録完了
@@ -91,7 +91,7 @@
 PestによるFeatureテストを行いました。主な実施内容は以下の通りです。
 
 - 各ページの表示
-- 認証機能(ゲストログイン、パスワードリセットを含む)
+- 認証機能(ゲストログイン、パスワードリセット、ログイン保持を含む)
 - 「気になるもの」のCRUD
 - 集計機能
 - 実績機能
